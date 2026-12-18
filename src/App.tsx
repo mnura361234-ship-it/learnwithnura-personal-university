@@ -35,7 +35,7 @@ export default function App() {
   const [answers,setAnswers]=useState<Record<string,number>>({});
   const [note,setNote]=useState("");
   const [project,setProject]=useState("");
-  const [competencyDraft,setCompetencyDraft]=useState({domainId:domains[0].id,competencyName:"",level:1,evidenceSummary:""});
+  const [competencyDraft,setCompetencyDraft]=useState<{domainId:string;competencyName:string;level:number;evidenceSummary:string}>({domainId:domains[0].id,competencyName:"",level:1,evidenceSummary:""});
   const [mobileOpen,setMobileOpen]=useState(false);
   const [notice,setNotice]=useState("");
   const [selectedLessonId,setSelectedLessonId]=useState<string>("math-number-sense");
