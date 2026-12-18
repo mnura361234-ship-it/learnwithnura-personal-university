@@ -20,17 +20,6 @@ export type WorkspaceState = {
   deletedProjectIds?: string[];
 };
 
-function stableKey(prefix: string, value: string) {
-  let a = 0x811c9dc5;
-  let b = 0x9e3779b9;
-  for (let i = 0; i < value.length; i += 1) {
-    const code = value.charCodeAt(i);
-    a = Math.imul(a ^ code, 0x01000193);
-    b = Math.imul(b ^ code, 0x85ebca6b);
-  }
-  return `${prefix}:${(a >>> 0).toString(16)}${(b >>> 0).toString(16)}`;
-}
-
 const domainForQuestion: Record<string, string> = {
   m1: "mathematics", m2: "mathematics",
   r1: "reasoning", r2: "reasoning",
