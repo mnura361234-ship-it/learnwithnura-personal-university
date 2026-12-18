@@ -54,18 +54,8 @@ export async function syncStructuredWorkspace(userId: string, state: WorkspaceSt
     ));
   }
 
-  if (state.projectNotes?.length) {
-    tasks.push(supabase.from("projects").upsert(
-      state.projectNotes.map((description) => ({
-        user_id: userId,
-        client_key: stableKey("project", description),
-        title: description.split("\n")[0].trim().slice(0, 100) || "Learning project",
-        description,
-        status: "planned",
-      })),
-      { onConflict: "user_id,client_key" },
-    ));
-  }
+  // Legacy projectNotes are read for backward compatibility only.
+  // Do not write them into projects: Project Studio owns normalized project records.
 
   if (state.projects?.length) tasks.push(supabase.from("projects").upsert(state.projects.map((x)=>({...x,user_id:userId})),{onConflict:"id"}));
   if (state.deletedProjectIds?.length) tasks.push(supabase.from("projects").delete().eq("user_id",userId).in("id",state.deletedProjectIds));
