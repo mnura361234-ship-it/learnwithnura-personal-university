@@ -65,8 +65,8 @@ export default function App() {
   const submit=()=>{if(Object.keys(answers).length!==questions.length){setNotice("Please answer all 10 questions.");return;}const diagnostic=questions.map(q=>({questionId:q.id,selected:answers[q.id],correct:answers[q.id]===q.answer}));const assessmentAttemptSubmittedAt=new Date().toISOString();const assessmentAttemptKey="foundation-baseline-v1:"+assessmentAttemptSubmittedAt;const score=diagnostic.filter(a=>a.correct).length;save({...state,diagnostic,assessmentAttemptKey,assessmentAttemptSubmittedAt,assessmentAttempts:[{assessment_key:assessmentAttemptKey,score,max_score:diagnostic.length,passed:score/diagnostic.length>=0.7,submitted_at:assessmentAttemptSubmittedAt},...state.assessmentAttempts]});setPage("pathway");setNotice("Assessment submitted and saved. Review your answers and suggested priorities.");};
   const backup=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="lwnpu-learning-backup.json";a.click();URL.revokeObjectURL(url);};
   const title=page==="lesson"?"Lesson":navigation.find(n=>n.id===page)?.label||"Overview";
-  const selectedLesson=curriculumLessons.find(l=>l.id===selectedLessonId) || lessons[0];
-  const selectedContent=lessonContent[selectedLessonId as keyof typeof lessonContent];
+  const selectedLesson=curriculumLessons.find(l=>l.id===selectedLessonId) || curriculumLessons[0];
+  const selectedContent=selectedLesson.content;
   return <div className="shell">
     <aside className={mobileOpen?"sidebar open":"sidebar"}>
       <div className="brand"><div className="brand-mark">L</div><div><b>LearnWithNura</b><small>PERSONAL UNIVERSITY</small></div><button className="close-menu" onClick={()=>setMobileOpen(false)} aria-label="Close menu"><X size={18}/></button></div>
