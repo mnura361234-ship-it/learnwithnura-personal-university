@@ -38,3 +38,15 @@ Never commit `.env.local`, passwords, API secrets, or Supabase service-role keys
 
 ## Competence scale
 0 Unassessed · 1 Exposed · 2 Developing · 3 Independent demonstration · 4 Applied · 5 Advanced.
+
+## Supabase authentication and cloud state
+
+The React workspace now uses Supabase password authentication. The frontend uses only the project URL and publishable key; no service-role credential is included in browser code.
+
+- Founder-only sign-in gate: `src/AuthGate.tsx`
+- Supabase client: `src/lib/supabase.ts`
+- Founder-owned cloud workspace snapshot: `public.user_workspace_state`
+- Founder allowlist and row-level security: migrations `0002` and `0003`
+- Required dashboard actions: see [Founder authentication setup](docs/FOUNDER_AUTH_SETUP.md)
+
+The production frontend is deployed at https://learnwithnura-personal-university.vercel.app. A deployment being available does not mean the founder account has been created or that sign-up settings have been changed; complete the dashboard actions before attempting the first sign-in.
