@@ -113,3 +113,63 @@ export async function syncStructuredWorkspace(userId: string, state: WorkspaceSt
     throw (failed as { error: Error }).error;
   }
 }
+
+
+export async function loadStructuredWorkspace(userId: string, fallback: WorkspaceState): Promise<WorkspaceState> {
+  if (!supabase) throw new Error("Supabase is not configured.");
+
+  const [practice, projects, diagnostic, lessons, reflections] = await Promise.all([
+    supabase.from("practice_submissions").select("response,submitted_at").eq("user_id", userId).order("submitted_at", { ascending: false }).limit(500),
+    supabase.from("projects").select("description,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(500),
+    supabase.from("user_diagnostics").select("answers,submitted_at").eq("user_id", userId).eq("client_key", "foundation-baseline-v1").maybeSingle(),
+    supabase.from("lesson_progress").select("lesson_id,status").eq("user_id", userId).eq("status", "completed").limit(1000),
+    supabase.from("reflections").select("wins,challenges,next_actions,reflection_date").eq("user_id", userId).order("reflection_date", { ascending: false }).limit(1),
+  ]);
+
+  const failed = [practice, projects, diagnostic, lessons, reflections].find((result) => result.error);
+  if (failed?.error) throw failed.error;
+
+  const unique = (values: string[]) => [...new Set(values.filter((value) => typeof value === "string" && value.trim()))];
+  const practiceNotes = unique([
+    ...(practice.data ?? []).map((row) => row.response ?? ""),
+    ...(fallback.practiceNotes ?? []),
+  ]);
+  const projectNotes = unique([
+    ...(projects.data ?? []).map((row) => row.description ?? ""),
+    ...(fallback.projectNotes ?? []),
+  ]);
+
+  let diagnosticAnswers = fallback.diagnostic ?? [];
+  const storedAnswers = diagnostic.data?.answers;
+  if (storedAnswers && typeof storedAnswers === "object" && !Array.isArray(storedAnswers)) {
+    const restored = Object.entries(storedAnswers as Record<string, { selected?: number; correct?: boolean }>)
+      .filter(([questionId, answer]) => typeof questionId === "string" && typeof answer?.selected === "number")
+      .map(([questionId, answer]) => ({
+        questionId,
+        selected: answer.selected as number,
+        correct: Boolean(answer.correct),
+      }));
+    if (restored.length) diagnosticAnswers = restored;
+  }
+
+  const completedLessons = unique([
+    ...(lessons.data ?? []).map((row) => row.lesson_id ?? ""),
+    ...(fallback.completedLessons ?? []),
+  ]);
+
+  const latestReflection = reflections.data?.[0];
+  const reflection = latestReflection ? {
+    priority: latestReflection.wins ?? "",
+    obstacles: latestReflection.challenges ?? "",
+    evidence: latestReflection.next_actions ?? "",
+  } : fallback.reflections;
+
+  return {
+    ...fallback,
+    diagnostic: diagnosticAnswers,
+    completedLessons,
+    practiceNotes,
+    projectNotes,
+    reflections: reflection,
+  };
+}
