@@ -50,3 +50,8 @@ The React workspace now uses Supabase password authentication. The frontend uses
 - Required dashboard actions: see [Founder authentication setup](docs/FOUNDER_AUTH_SETUP.md)
 
 The production frontend is deployed at https://learnwithnura-personal-university.vercel.app. Public sign-up has been disabled and the authorised founder account has been created. The structured-record migration is versioned in `supabase/migrations/0004_structured_workspace_records.sql`.
+
+
+## API integration project evidence
+
+This application includes a practical Supabase integration covering authentication, session handling, and PostgreSQL-backed workspace data. See the [API Integration Case Study](docs/API_INTEGRATION_CASE_STUDY.md) for the implementation scope, relevant source files, security boundaries, and next learning targets. The case study distinguishes implemented work from skills still being developed.
