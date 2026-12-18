@@ -21,12 +21,13 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!supabase) { setLoading(false); return; }
+    const client = supabase;
+    if (!client) { setLoading(false); return; }
     let alive = true;
-    supabase.auth.getSession().then(async ({ data }) => {
+    client.auth.getSession().then(async ({ data }) => {
       const current = data.session?.user ?? null;
       if (current && current.email?.toLowerCase() !== FOUNDER_EMAIL) {
-        await supabase.auth.signOut();
+        await client.auth.signOut();
         if (alive) setError("This account is not authorised for the founder workspace.");
       } else if (alive) {
         if (current) await hydrateWorkspace(current.id);
@@ -34,7 +35,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       }
       if (alive) setLoading(false);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: listener } = client.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT" || !session) setUser(null);
     });
     return () => { alive = false; listener.subscription.unsubscribe(); };
