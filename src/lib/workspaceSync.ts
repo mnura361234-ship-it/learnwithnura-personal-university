@@ -95,6 +95,17 @@ export async function syncStructuredWorkspace(userId: string, state: WorkspaceSt
     ));
   }
 
+  const reflection = state.reflections;
+  if (reflection && [reflection.priority, reflection.obstacles, reflection.evidence].some((value) => value?.trim())) {
+    tasks.push(supabase.from("reflections").upsert({
+      user_id: userId,
+      reflection_date: new Date().toISOString().slice(0, 10),
+      wins: reflection.priority ?? "",
+      challenges: reflection.obstacles ?? "",
+      next_actions: reflection.evidence ?? "",
+    }, { onConflict: "user_id,reflection_date" }));
+  }
+
   const results = await Promise.all(tasks);
   const failed = results.find((result) => result && typeof result === "object" && "error" in result && result.error);
   if (failed && typeof failed === "object" && "error" in failed) {
