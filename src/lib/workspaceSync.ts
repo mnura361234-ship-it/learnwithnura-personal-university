@@ -15,6 +15,8 @@ export type WorkspaceState = {
   reviewItems?: Array<{id:string;source_type:"lesson"|"assessment"|"practice"|"competency";source_id:string;due_at:string;interval_days:number;ease_factor:number;completed_at:string|null}>;
   studyNotes?: Array<{id:string;title:string;body:string;tags:string[];lesson_id:string|null;created_at:string;updated_at:string}>;
   deletedStudyNoteIds?: string[];
+  projects?: Array<{id:string;title:string;description:string;status:"planned"|"active"|"paused"|"completed"|"archived";milestones:Array<{id:string;title:string;completed:boolean}>;artefacts:Array<{id:string;label:string;url:string}>;created_at:string;updated_at:string}>;
+  deletedProjectIds?: string[];
 };
 
 function stableKey(prefix: string, value: string) {
@@ -64,6 +66,9 @@ export async function syncStructuredWorkspace(userId: string, state: WorkspaceSt
       { onConflict: "user_id,client_key" },
     ));
   }
+
+  if (state.projects?.length) tasks.push(supabase.from("projects").upsert(state.projects.map((x)=>({...x,user_id:userId})),{onConflict:"id"}));
+  if (state.deletedProjectIds?.length) tasks.push(supabase.from("projects").delete().eq("user_id",userId).in("id",state.deletedProjectIds));
 
   if (state.diagnostic?.length) {
     const answers = Object.fromEntries(state.diagnostic.map((answer) => [answer.questionId, {
@@ -165,7 +170,7 @@ export async function syncStructuredWorkspace(userId: string, state: WorkspaceSt
 export async function loadStructuredWorkspace(userId: string, fallback: WorkspaceState): Promise<WorkspaceState> {
   if (!supabase) throw new Error("Supabase is not configured.");
 
-  const [practice, projects, diagnostic, lessons, reflections, attempts, competencies, sessions, reviews, notes] = await Promise.all([
+  const [practice, projects, diagnostic, lessons, reflections, attempts, competencies, sessions, reviews, notes, projectRecords] = await Promise.all([
     supabase.from("practice_submissions").select("response,submitted_at").eq("user_id", userId).order("submitted_at", { ascending: false }).limit(500),
     supabase.from("projects").select("description,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(500),
     supabase.from("user_diagnostics").select("answers,submitted_at").eq("user_id", userId).eq("client_key", "foundation-baseline-v1").maybeSingle(),
@@ -176,9 +181,10 @@ export async function loadStructuredWorkspace(userId: string, fallback: Workspac
     supabase.from("study_sessions").select("id,domain_id,lesson_id,started_at,ended_at,minutes,session_note").eq("user_id", userId).order("ended_at", { ascending: false }).limit(500),
     supabase.from("review_items").select("id,source_type,source_id,due_at,interval_days,ease_factor,completed_at").eq("user_id", userId).order("due_at", { ascending: true }).limit(500),
     supabase.from("study_notes").select("id,title,body,tags,lesson_id,created_at,updated_at").eq("user_id", userId).order("updated_at", { ascending: false }).limit(500),
+    supabase.from("projects").select("id,title,description,status,milestones,artefacts,created_at,updated_at").eq("user_id", userId).order("updated_at", { ascending: false }).limit(500),
   ]);
 
-  const failed = [practice, projects, diagnostic, lessons, reflections, attempts, competencies, sessions, reviews, notes].find((result) => result.error);
+  const failed = [practice, projects, diagnostic, lessons, reflections, attempts, competencies, sessions, reviews, notes, projectRecords].find((result) => result.error);
   if (failed?.error) throw failed.error;
 
   const unique = (values: string[]) => [...new Set(values.filter((value) => typeof value === "string" && value.trim()))];
@@ -236,5 +242,6 @@ export async function loadStructuredWorkspace(userId: string, fallback: Workspac
     studySessions: sessions.data ?? [],
     reviewItems: reviews.data ?? [],
     studyNotes: notes.data ?? [],
+    projects: projectRecords.data ?? [],
   };
 }
