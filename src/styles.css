@@ -17,3 +17,14 @@
 .competency-level{font-size:9px;font-weight:700;color:#42658e;background:#edf3f9;padding:5px 8px;border-radius:20px}
 .competency-record p{font-size:10px;line-height:1.7;color:#62738a;margin:8px 0}
 .competency-record small,.muted{font-size:9px;color:#8a97a7}
+
+/* Study and Review Centre */
+.study-form{display:grid;gap:12px;padding:15px;background:#f7f9fc;border:1px solid #e8edf2;border-radius:9px;margin:14px 0 20px}
+.study-form label{display:grid;gap:6px;font-size:10px;font-weight:700;color:#53647a}
+.study-form input,.study-form select,.study-form textarea{width:100%;border:1px solid #dfe6ee;border-radius:7px;background:#fff;padding:10px;font:11px "DM Sans",sans-serif;color:#34445a;outline:none}
+.study-form textarea{min-height:85px;resize:vertical;line-height:1.6}
+.study-form input:focus,.study-form select:focus,.study-form textarea:focus{border-color:#8ca5c5}
+.review-card>div:first-child{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.review-card small{font-size:9px;color:#8793a2}
+.review-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.review-actions .secondary{font-size:9px;padding:7px 9px}
