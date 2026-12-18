@@ -6,8 +6,8 @@ import { lessonContent } from "./data/lessonContent";
 
 type Page = "overview" | "diagnostic" | "pathway" | "curriculum" | "lessons" | "practice" | "competence" | "projects" | "compass" | "lesson";
 type Answer = { questionId: string; selected: number; correct: boolean };
-type State = { diagnostic: Answer[]; completedLessons: string[]; practiceNotes: string[]; projectNotes: string[] };
-const initial: State = { diagnostic: [], completedLessons: [], practiceNotes: [], projectNotes: [] };
+type State = { diagnostic: Answer[]; completedLessons: string[]; practiceNotes: string[]; projectNotes: string[]; reflections: { priority: string; obstacles: string; evidence: string } };
+const initial: State = { diagnostic: [], completedLessons: [], practiceNotes: [], projectNotes: [], reflections: { priority: "", obstacles: "", evidence: "" } };
 const questions = [
   { id:"m1", domain:"mathematics", prompt:"What is 3/4 of 20?", choices:["5","10","15","18"], answer:2, explain:"One quarter of 20 is 5. Three quarters is 5 × 3 = 15." },
   { id:"m2", domain:"mathematics", prompt:"Solve: x + 7 = 12.", choices:["3","5","7","19"], answer:1, explain:"Subtract 7 from both sides: x = 12 − 7 = 5." },
@@ -23,12 +23,13 @@ const questions = [
 const navigation: {id:Page;label:string;icon:typeof Home}[] = [
   {id:"overview",label:"Overview",icon:Home},{id:"diagnostic",label:"Diagnostic",icon:ClipboardList},{id:"pathway",label:"My pathway",icon:Target},{id:"curriculum",label:"Curriculum",icon:BookOpen},{id:"lessons",label:"Lesson library",icon:GraduationCap},{id:"practice",label:"Practice lab",icon:NotebookPen},{id:"competence",label:"Competence",icon:Activity},{id:"projects",label:"Project studio",icon:Layers3},{id:"compass",label:"Life compass",icon:Compass}
 ];
-function loadState(userId:string):State { try { const raw=localStorage.getItem(`lwnpu-state-${userId}`); return raw ? {...initial,...JSON.parse(raw)} : initial; } catch { return initial; } }
+function loadState(userId:string):State { try { const raw=localStorage.getItem(`lwnpu-state-${userId}`); const parsed=raw ? JSON.parse(raw) : {}; return {...initial,...parsed,reflections:{...initial.reflections,...(parsed.reflections||{})}}; } catch { return initial; } }
 
 export default function App() {
   const { user, signOut, saveCloudState } = useLwnAuth();
   const [page,setPage]=useState<Page>("overview");
   const [state,setState]=useState<State>(()=>loadState(user.id));
+  const [reflectionDraft,setReflectionDraft]=useState(()=>loadState(user.id).reflections);
   const [answers,setAnswers]=useState<Record<string,number>>({});
   const [note,setNote]=useState("");
   const [project,setProject]=useState("");
@@ -37,7 +38,7 @@ export default function App() {
   const [selectedLessonId,setSelectedLessonId]=useState<string>("math-number-sense");
   const [lessonChoice,setLessonChoice]=useState<number|null>(null);
   const [lessonFeedback,setLessonFeedback]=useState("");
-  const save=(next:State)=>{setState(next);localStorage.setItem(`lwnpu-state-${user.id}`,JSON.stringify(next));void saveCloudState(next).catch(()=>setNotice("Saved on this device, but cloud sync failed. Check your connection and try again."));};
+  const save=(next:State)=>{setState(next);localStorage.setItem(`lwnpu-state-${user.id}`,JSON.stringify(next));void saveCloudState(next).catch(()=>setNotice("Your device backup was updated, but one or more structured cloud records could not sync. Please retry when connected."));};
   const done=state.diagnostic.length===questions.length;
   const scores=useMemo(()=>domains.map(d=>({domain:d,score:state.diagnostic.filter(a=>questions.find(q=>q.id===a.questionId)?.domain===d.id&&a.correct).length,total:questions.filter(q=>q.domain===d.id).length})),[state.diagnostic]);
   const submit=()=>{if(Object.keys(answers).length!==questions.length){setNotice("Please answer all 10 questions.");return;}save({...state,diagnostic:questions.map(q=>({questionId:q.id,selected:answers[q.id],correct:answers[q.id]===q.answer}))});setPage("pathway");setNotice("Diagnostic saved. Review the explanations and suggested priorities.");};
@@ -70,11 +71,11 @@ export default function App() {
         {page==="practice"&&<section className="panel"><div className="panel-intro"><label>THINK IT THROUGH</label><h2>Write what you understand.</h2><p>Record your explanation, working, or where you got stuck. Notes are practice evidence, not automatic competence awards.</p></div><textarea value={note} onChange={e=>setNote(e.target.value)} placeholder="Today I practised... What I understood was... I am still unsure about..."/><button className="primary" disabled={!note.trim()} onClick={()=>{save({...state,practiceNotes:[note.trim(),...state.practiceNotes]});setNote("");setNotice("Practice note saved and cloud sync requested.");}}>Save practice note</button>{state.practiceNotes.map((n,i)=><article className="saved" key={i}>{n}</article>)}</section>}
         {page==="competence"&&<section className="panel"><div className="panel-intro"><label>EVIDENCE-BASED DEVELOPMENT</label><h2>Competence is demonstrated, not assumed.</h2><p>This early build does not automatically assign competence levels.</p></div>{["Unassessed","Exposed","Developing","Independent demonstration","Applied","Advanced"].map((t,i)=><div className="level" key={t}><b>{i}</b><div><strong>{t}</strong><p>{["No reliable evidence reviewed yet.","You have encountered the idea and recognise basic terms.","You can explain parts but still need guidance.","You can complete a suitable task independently.","You can use the skill in a meaningful practical context.","You can handle complex variations and explain the skill to others."][i]}</p></div></div>)}</section>}
         {page==="projects"&&<section className="panel"><div className="panel-intro"><label>LEARNING THROUGH BUILDING</label><h2>Project studio</h2><p>Record small projects that turn learning into observable outputs.</p></div><textarea value={project} onChange={e=>setProject(e.target.value)} placeholder="Problem, intended outcome, tools, and what you learned..."/><button className="primary" disabled={!project.trim()} onClick={()=>{save({...state,projectNotes:[project.trim(),...state.projectNotes]});setProject("");setNotice("Project note saved and cloud sync requested.");}}>Add project record</button>{state.projectNotes.map((p,i)=><article className="saved" key={i}>{p}</article>)}</section>}
-        {page==="compass"&&<section className="panel"><div className="panel-intro"><label>DIRECTION & REFLECTION</label><h2>Life compass</h2><p>Connect learning priorities with responsibilities and long-term direction.</p></div><Reflection title="This week's main learning priority"/><Reflection title="What may get in the way?"/><Reflection title="Evidence I want to produce"/></section>}
+        {page==="compass"&&<section className="panel"><div className="panel-intro"><label>DIRECTION & REFLECTION</label><h2>Life compass</h2><p>Connect learning priorities with responsibilities and long-term direction.</p></div><label className="reflection"><b>This week's main learning priority</b><textarea value={reflectionDraft.priority} onChange={e=>setReflectionDraft({...reflectionDraft,priority:e.target.value})} placeholder="What matters most in your learning this week?"/></label><label className="reflection"><b>What may get in the way?</b><textarea value={reflectionDraft.obstacles} onChange={e=>setReflectionDraft({...reflectionDraft,obstacles:e.target.value})} placeholder="What responsibilities or challenges should you plan around?"/></label><label className="reflection"><b>Evidence I want to produce</b><textarea value={reflectionDraft.evidence} onChange={e=>setReflectionDraft({...reflectionDraft,evidence:e.target.value})} placeholder="What practical work will demonstrate progress?"/></label><button className="primary" onClick={()=>{save({...state,reflections:reflectionDraft});setNotice("Life Compass reflection saved.");}}>Save reflection</button></section>}
         <footer>LEARNWITHNURA · PERSONAL UNIVERSITY <span>EARLY FOUNDATION BUILD · V0.1.0</span></footer>
       </div>
     </main>
   </div>;
 }
 function pageText(p:Page){return ({overview:"A structured place to strengthen your foundations before choosing a specialisation.",diagnostic:"Find a useful starting point across five foundation areas.",pathway:"A suggested order for your next learning steps.",curriculum:"The long-term foundation map, designed to expand over time.",lessons:"Read a lesson, complete its independent task, and pass the knowledge check.",lesson:"Study the explanation, complete the task, and check your understanding.",practice:"Keep a record of your thinking and independent work.",competence:"A clear standard for demonstrated ability.",projects:"Turn concepts into practical outputs.",compass:"Connect learning priorities with the rest of life."})[p];}
-function Reflection({title}:{title:string}){const [value,setValue]=useState("");return <label className="reflection"><b>{title}</b><textarea value={value} onChange={e=>setValue(e.target.value)} placeholder="Write a short reflection..."/></label>;}
+
