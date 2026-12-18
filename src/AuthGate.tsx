@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase, supabaseConfigured } from "./lib/supabase";
+import { syncStructuredWorkspace, type WorkspaceState } from "./workspaceSync";
 
 const FOUNDER_EMAIL = "mnura361234@gmail.com";
 type AuthValue = { user: User; signOut: () => Promise<void>; saveCloudState: (state: unknown) => Promise<void> };
@@ -24,15 +25,19 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     const client = supabase;
     if (!client) { setLoading(false); return; }
     let alive = true;
-    client.auth.getSession().then(async ({ data }) => {
+    client.auth.getSession().then(async ({ data, error: sessionError }) => {
+      if (sessionError) throw sessionError;
       const current = data.session?.user ?? null;
       if (current && current.email?.toLowerCase() !== FOUNDER_EMAIL) {
         await client.auth.signOut();
         if (alive) setError("This account is not authorised for the founder workspace.");
-      } else if (alive) {
+      } else {
         if (current) await hydrateWorkspace(current.id);
         if (alive) setUser(current);
       }
+    }).catch(() => {
+      if (alive) setError("Your session could not be restored. Please sign in again.");
+    }).finally(() => {
       if (alive) setLoading(false);
     });
     const { data: listener } = client.auth.onAuthStateChange((event, session) => {
@@ -73,6 +78,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       const { error: saveError } = await supabase.from("user_workspace_state")
         .upsert({ user_id: user.id, state, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
       if (saveError) throw saveError;
+      await syncStructuredWorkspace(user.id, state as WorkspaceState);
     },
   }) : null, [user]);
 
