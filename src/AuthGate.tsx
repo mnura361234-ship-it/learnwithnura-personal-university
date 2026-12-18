@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase, supabaseConfigured } from "./lib/supabase";
-import { syncStructuredWorkspace, type WorkspaceState } from "./workspaceSync";
+import { syncStructuredWorkspace, type WorkspaceState } from "./lib/workspaceSync";
 
 const FOUNDER_EMAIL = "mnura361234@gmail.com";
 type AuthValue = { user: User; signOut: () => Promise<void>; saveCloudState: (state: unknown) => Promise<void> };
