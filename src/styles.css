@@ -28,3 +28,31 @@
 .review-card small{font-size:9px;color:#8793a2}
 .review-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 .review-actions .secondary{font-size:9px;padding:7px 9px}
+
+
+/* Project Studio */
+.project-form{display:grid;gap:12px;padding:16px;background:#f7f9fc;border:1px solid #e8edf2;border-radius:9px;margin:14px 0 24px}
+.project-form>label{display:grid;gap:7px;font-size:10px;font-weight:700;color:#53647a}
+.project-form input,.project-form select,.project-form textarea{width:100%;border:1px solid #dfe6ee;border-radius:7px;background:#fff;padding:10px;font:11px "DM Sans",sans-serif;color:#34445a;outline:none}
+.project-form textarea{min-height:82px;resize:vertical;line-height:1.6}
+.project-form input:focus,.project-form select:focus,.project-form textarea:focus{border-color:#8ca5c5}
+.project-form-actions,.project-actions{display:flex;gap:8px;flex-wrap:wrap}
+.project-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px}
+.project-list-heading h3{margin:0}.project-list-heading span{font-size:9px;color:#8793a2}
+.project-card{border:1px solid #e8edf2;border-radius:10px;padding:15px;margin:11px 0;background:#fff}
+.project-card-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.project-card-heading h3{font:700 14px Manrope;color:#2b3b51;margin:7px 0 0}
+.project-card-heading small{font-size:9px;color:#8793a2}
+.project-status{display:inline-block;padding:4px 8px;border-radius:20px;background:#eef2f7;color:#586b82;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.status-active{background:#e8f2ec;color:#36704b}.status-completed{background:#e9eff8;color:#345b8b}.status-paused{background:#fff4e5;color:#8b642d}.status-archived{background:#f0f0f0;color:#777}
+.project-description{font-size:11px;line-height:1.7;color:#64748a;white-space:pre-line;margin:12px 0}
+.project-milestones,.project-artefacts{border-top:1px solid #edf0f4;padding:12px 0;display:grid;gap:9px}
+.project-milestones>b,.project-artefacts>b{font-size:10px;color:#52647a}
+.project-milestones label{display:flex;align-items:center;gap:8px;font-size:10px;color:#617188}
+.project-milestones input{accent-color:#365b83}
+.milestone-done{text-decoration:line-through;color:#9aa5b3}
+.project-artefacts a{font-size:10px;color:#42658e;text-decoration:none;overflow-wrap:anywhere}
+.project-artefacts a:hover{text-decoration:underline}
+.project-actions{border-top:1px solid #edf0f4;padding-top:11px}
+.project-actions .secondary{font-size:9px;padding:7px 9px}
+@media(max-width:720px){.project-card{padding:12px}.project-card-heading h3{font-size:13px}}
