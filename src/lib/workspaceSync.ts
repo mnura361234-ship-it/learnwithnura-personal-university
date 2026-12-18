@@ -4,6 +4,7 @@ type DiagnosticAnswer = { questionId: string; selected: number; correct: boolean
 export type WorkspaceState = {
   diagnostic?: DiagnosticAnswer[];
   assessmentAttemptKey?: string;
+  assessmentAttempts?: Array<{ assessment_key: string; score: number | null; max_score: number | null; passed: boolean | null; submitted_at: string | null }>;
   competencyRecords?: Array<{ domainId: string; competencyKey: string; level: number; evidenceSummary: string; evidenceRefs: unknown[]; lastDemonstratedAt: string }>;
   completedLessons?: string[];
   practiceNotes?: string[];
