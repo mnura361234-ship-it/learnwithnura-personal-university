@@ -40,7 +40,6 @@ export default function App() {
   const [reflectionDraft,setReflectionDraft]=useState(()=>loadState(user.id).reflections);
   const [answers,setAnswers]=useState<Record<string,number>>({});
   const [note,setNote]=useState("");
-  const [project,setProject]=useState("");
   const [projectDraft,setProjectDraft]=useState({title:"",description:"",status:"planned" as ProjectRecord["status"],milestones:"",artefacts:""});
   const [editingProjectId,setEditingProjectId]=useState<string|null>(null);
   const [sessionDraft,setSessionDraft]=useState({domainId:"mathematics",lessonId:"",minutes:"30",note:""});
