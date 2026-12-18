@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase, supabaseConfigured } from "./lib/supabase";
 
@@ -34,17 +34,8 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       }
       if (alive) setLoading(false);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      const current = session?.user ?? null;
-      if (current?.email?.toLowerCase() === FOUNDER_EMAIL) {
-        setUser(current);
-      } else {
-        setUser(null);
-        if (current) {
-          setError("This account is not authorised for the founder workspace.");
-          void supabase.auth.signOut();
-        }
-      }
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session) setUser(null);
     });
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, []);
@@ -57,7 +48,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     if (data?.state) localStorage.setItem(`lwnpu-state-${userId}`, JSON.stringify(data.state));
   }
 
-  async function signIn(event: React.FormEvent<HTMLFormElement>) {
+  async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase) return;
     setBusy(true); setError("");
