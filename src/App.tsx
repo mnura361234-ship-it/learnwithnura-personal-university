@@ -40,7 +40,7 @@ export default function App() {
   const [project,setProject]=useState("");
   const [sessionDraft,setSessionDraft]=useState({domainId:"mathematics",lessonId:"",minutes:"30",note:""});
   const [studyNoteDraft,setStudyNoteDraft]=useState({title:"",body:"",tags:"",lessonId:""});
-  const [reviewDraft,setReviewDraft]=useState({sourceType:"lesson" as ReviewItem["source_type"],sourceId:lessons[0]?.id??"",dueAt:new Date().toISOString().slice(0,10)});
+  const [reviewDraft,setReviewDraft]=useState<{sourceType:ReviewItem["source_type"];sourceId:string;dueAt:string}>({sourceType:"lesson",sourceId:lessons[0]?.id??"",dueAt:new Date().toISOString().slice(0,10)});
   const [competencyDraft,setCompetencyDraft]=useState<{domainId:string;competencyName:string;level:number;evidenceSummary:string}>({domainId:domains[0].id,competencyName:"",level:1,evidenceSummary:""});
   const [mobileOpen,setMobileOpen]=useState(false);
   const [notice,setNotice]=useState("");
