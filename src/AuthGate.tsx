@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase, supabaseConfigured } from "./lib/supabase";
-import { syncStructuredWorkspace, type WorkspaceState } from "./lib/workspaceSync";
+import { loadStructuredWorkspace, syncStructuredWorkspace, type WorkspaceState } from "./lib/workspaceSync";
 
 const FOUNDER_EMAIL = "mnura361234@gmail.com";
 type AuthValue = { user: User; signOut: () => Promise<void>; saveCloudState: (state: unknown) => Promise<void> };
@@ -51,7 +51,10 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     const { data, error: loadError } = await supabase
       .from("user_workspace_state").select("state").eq("user_id", userId).maybeSingle();
     if (loadError) throw loadError;
-    if (data?.state) localStorage.setItem(`lwnpu-state-${userId}`, JSON.stringify(data.state));
+    let fallback: WorkspaceState = {};
+    if (data?.state && typeof data.state === "object") fallback = data.state as WorkspaceState;
+    const restored = await loadStructuredWorkspace(userId, fallback);
+    localStorage.setItem(`lwnpu-state-${userId}`, JSON.stringify(restored));
   }
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
