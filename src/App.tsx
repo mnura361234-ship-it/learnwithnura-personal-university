@@ -41,7 +41,7 @@ export default function App() {
   const { user, signOut, saveCloudState } = useLwnAuth();
   const [page,setPage]=useState<Page>("overview");
   const [curriculumDomains,setCurriculumDomains]=useState<CurriculumDomain[]>(domains.map(d=>({...d,topics:[...d.topics]})));
-  const [curriculumLessons,setCurriculumLessons]=useState<CurriculumLesson[]>(lessons.map(l=>({...l,difficulty:"beginner",estimated_minutes:25,prerequisite_ids:[],content:lessonContent[l.id as keyof typeof lessonContent]})));
+  const [curriculumLessons,setCurriculumLessons]=useState<CurriculumLesson[]>(lessons.map(l=>({...l,difficulty:"beginner",estimated_minutes:25,prerequisite_ids:[],content:lessonContent[l.id as keyof typeof lessonContent] as unknown as LessonContent})));
   const [curriculumLoading,setCurriculumLoading]=useState(true);
   const [state,setState]=useState<State>(()=>loadState(user.id));
   const [reflectionDraft,setReflectionDraft]=useState(()=>loadState(user.id).reflections);
