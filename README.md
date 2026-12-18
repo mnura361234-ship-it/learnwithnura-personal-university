@@ -26,7 +26,7 @@ A founder-first, foundation-led learning environment within the LearnWithNura Ec
 ## Current implementation status
 The deployed frontend is an early working foundation with a dashboard, starter diagnostic, curriculum map, lesson reader, practice notes, local progress, and export. This is not yet the complete LWN-PU product.
 
-The initial PostgreSQL schema and security policies are committed but have **not** been applied to a live Supabase project. Founder authentication, cloud persistence, full curriculum, evidence-based assessments, AI tutor, PWA/offline support, and production acceptance testing remain incomplete.
+The initial PostgreSQL schema and founder-only security policies are applied to the live Supabase project. Founder password authentication is active. The current frontend persists a recovery snapshot and synchronises diagnostic results, lesson completions, practice submissions, project records, and Life Compass reflections into structured PostgreSQL tables. This is an early foundation release; full curriculum delivery, richer assessments, AI tutor, PWA/offline support, and broader production acceptance testing remain incomplete.
 
 ## Setup
 1. Install Node.js 22 or newer.
@@ -49,4 +49,4 @@ The React workspace now uses Supabase password authentication. The frontend uses
 - Founder allowlist and row-level security: migrations `0002` and `0003`
 - Required dashboard actions: see [Founder authentication setup](docs/FOUNDER_AUTH_SETUP.md)
 
-The production frontend is deployed at https://learnwithnura-personal-university.vercel.app. A deployment being available does not mean the founder account has been created or that sign-up settings have been changed; complete the dashboard actions before attempting the first sign-in.
+The production frontend is deployed at https://learnwithnura-personal-university.vercel.app. Public sign-up has been disabled and the authorised founder account has been created. The structured-record migration is versioned in `supabase/migrations/0004_structured_workspace_records.sql`.
