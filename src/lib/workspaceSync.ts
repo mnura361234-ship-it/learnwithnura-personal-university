@@ -9,6 +9,7 @@ export type WorkspaceState = {
   competencyRecords?: Array<{ domainId: string; competencyKey: string; level: number; evidenceSummary: string; evidenceRefs: unknown[]; lastDemonstratedAt: string }>;
   completedLessons?: string[];
   practiceNotes?: string[];
+  practiceRecords?: Array<{id:string;lesson_id:string|null;prompt:string;response:string;self_reflection:string;submitted_at:string;review_status:"submitted"|"reviewed"|"needs_revision";feedback:string}>;
   projectNotes?: string[];
   reflections?: { priority?: string; obstacles?: string; evidence?: string };
   studySessions?: Array<{id:string;domain_id:string|null;lesson_id:string|null;started_at:string;ended_at:string;minutes:number;session_note:string}>;
@@ -42,17 +43,24 @@ export async function syncStructuredWorkspace(userId: string, state: WorkspaceSt
   if (!supabase) throw new Error("Supabase is not configured.");
   const tasks: PromiseLike<unknown>[] = [];
 
-  if (state.practiceNotes?.length) {
+  if (state.practiceRecords?.length) {
     tasks.push(supabase.from("practice_submissions").upsert(
-      state.practiceNotes.map((response) => ({
+      state.practiceRecords.map((record) => ({
         user_id: userId,
-        client_key: stableKey("practice", response),
-        prompt: "Practice Lab entry",
-        response,
+        client_key: record.id,
+        lesson_id: record.lesson_id,
+        prompt: record.prompt,
+        response: record.response,
+        self_reflection: record.self_reflection,
+        review_status: record.review_status,
+        feedback: record.feedback,
+        submitted_at: record.submitted_at,
       })),
       { onConflict: "user_id,client_key" },
     ));
   }
+
+  // Older free-form practice notes remain readable and are not rewritten as structured submissions.
 
   // Legacy projectNotes are read for backward compatibility only.
   // Do not write them into projects: Project Studio owns normalized project records.
@@ -161,7 +169,7 @@ export async function loadStructuredWorkspace(userId: string, fallback: Workspac
   if (!supabase) throw new Error("Supabase is not configured.");
 
   const [practice, projects, diagnostic, lessons, reflections, attempts, competencies, sessions, reviews, notes, projectRecords] = await Promise.all([
-    supabase.from("practice_submissions").select("response,submitted_at").eq("user_id", userId).order("submitted_at", { ascending: false }).limit(500),
+    supabase.from("practice_submissions").select("client_key,lesson_id,prompt,response,self_reflection,review_status,feedback,submitted_at").eq("user_id", userId).order("submitted_at", { ascending: false }).limit(500),
     supabase.from("projects").select("description,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(500),
     supabase.from("user_diagnostics").select("answers,submitted_at").eq("user_id", userId).eq("client_key", "foundation-baseline-v1").maybeSingle(),
     supabase.from("lesson_progress").select("lesson_id,status").eq("user_id", userId).eq("status", "completed").limit(1000),
@@ -227,6 +235,7 @@ export async function loadStructuredWorkspace(userId: string, fallback: Workspac
     })),
     completedLessons,
     practiceNotes,
+    practiceRecords: (practice.data ?? []).filter((row) => row.client_key && row.prompt !== "Practice Lab entry").map((row) => ({ id: row.client_key as string, lesson_id: row.lesson_id ?? null, prompt: row.prompt, response: row.response, self_reflection: row.self_reflection ?? "", submitted_at: row.submitted_at, review_status: row.review_status, feedback: row.feedback ?? "" })),
     projectNotes,
     reflections: reflection,
     studySessions: sessions.data ?? [],
