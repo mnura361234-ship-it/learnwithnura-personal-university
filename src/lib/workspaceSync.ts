@@ -4,6 +4,7 @@ type DiagnosticAnswer = { questionId: string; selected: number; correct: boolean
 export type WorkspaceState = {
   diagnostic?: DiagnosticAnswer[];
   assessmentAttemptKey?: string;
+  assessmentAttemptSubmittedAt?: string;
   assessmentAttempts?: Array<{ assessment_key: string; score: number | null; max_score: number | null; passed: boolean | null; submitted_at: string | null }>;
   competencyRecords?: Array<{ domainId: string; competencyKey: string; level: number; evidenceSummary: string; evidenceRefs: unknown[]; lastDemonstratedAt: string }>;
   completedLessons?: string[];
@@ -67,7 +68,7 @@ export async function syncStructuredWorkspace(userId: string, state: WorkspaceSt
     }]));
     if (state.assessmentAttemptKey) {
       const score = state.diagnostic.filter((answer) => answer.correct).length;
-      const submittedAt = new Date().toISOString();
+      const submittedAt = state.assessmentAttemptSubmittedAt ?? new Date().toISOString();
       tasks.push(supabase.from("assessment_attempts").upsert({
         user_id: userId,
         assessment_key: state.assessmentAttemptKey,
