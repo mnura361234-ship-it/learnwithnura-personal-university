@@ -6,6 +6,7 @@ export type WorkspaceState = {
   completedLessons?: string[];
   practiceNotes?: string[];
   projectNotes?: string[];
+  reflections?: { priority?: string; obstacles?: string; evidence?: string };
 };
 
 function stableKey(prefix: string, value: string) {
